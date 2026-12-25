@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Passline: what do I need on the exam?</title>
+  <meta name="description" content="Enter your term points and absences. See the exam score you need in every course and which one to study first.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <strong class="brand">Passline</strong>
+    <button id="lang" class="plain" type="button">Azərbaycanca</button>
+  </header>
+
+  <main>
+    <section class="verdict" aria-live="polite">
+      <h1 id="headline"></h1>
+      <p id="advice"></p>
+    </section>
+
+    <p id="sampleNote" class="note" hidden>
+      <span data-t="sampleNote"></span>
+      <button id="clearSample" class="plain" type="button" data-t="clearSample"></button>
+    </p>
+
+    <section aria-labelledby="coursesTitle">
+      <h2 id="coursesTitle" data-t="courses"></h2>
+      <div class="legend">
+        <span><i class="key term"></i><span data-t="legendTerm"></span></span>
+        <span><i class="key need"></i><span data-t="legendNeed"></span></span>
+        <span><i class="key line"></i><span id="legendLine"></span></span>
+      </div>
+      <div id="board"></div>
+    </section>
+
+    <div class="pair">
+      <section>
+        <h2 id="formTitle"></h2>
+        <form id="courseForm">
+          <label><span data-t="name"></span><input name="name" required maxlength="50" autocomplete="off"></label>
+          <label><span id="termLabel"></span><input name="term" type="number" min="0" step="0.5" required></label>
+          <div class="two">
+            <label><span data-t="hours"></span><input name="hours" type="number" min="1" step="1"></label>
+            <label><span data-t="missed"></span><input name="missed" type="number" min="0" step="1"></label>
+          </div>
+          <p class="hint" data-t="hoursHint"></p>
+          <p id="formError" class="error" role="alert"></p>
+          <button id="saveCourse" class="main" type="submit"></button>
+          <button id="cancelEdit" class="plain" type="button" data-t="cancel" hidden></button>
+        </form>
+      </section>
+
+      <section>
+        <h2 data-t="planTitle"></h2>
+        <label class="inline"><span data-t="planHours"></span><input id="planHours" type="number" min="1" max="500" value="20"></label>
+        <ol id="plan"></ol>
+        <p class="hint" data-t="planHint"></p>
+      </section>
+    </div>
+
+    <details class="rules">
+      <summary data-t="rulesTitle"></summary>
+      <p class="hint" data-t="rulesHint"></p>
+      <form id="rulesForm">
+        <label><span data-t="rTerm"></span><input name="termMax" type="number" min="0" max="1000" required></label>
+        <label><span data-t="rExam"></span><input name="examMax" type="number" min="1" max="1000" required></label>
+        <label><span data-t="rPass"></span><input name="passTotal" type="number" min="1" max="1000" required></label>
+        <label><span data-t="rMin"></span><input name="examMin" type="number" min="0" max="1000" required></label>
+        <label><span data-t="rAbs"></span><input name="absenceLimit" type="number" min="0" max="100" required></label>
+        <p id="rulesError" class="error" role="alert"></p>
+        <div>
+          <button class="main" type="submit" data-t="saveRules"></button>
+          <button id="resetRules" class="plain" type="button" data-t="resetRules"></button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <footer><p data-t="privacy"></p></footer>
+
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
