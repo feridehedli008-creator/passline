@@ -71,7 +71,58 @@
       .sort((a, b) => b.hours - a.hours);
   }
 
-  const api = { DEFAULT_RULES, examNeeded, absences, analyse, result, gradeTargets, splitHours };
+  // Dates are plain "2027-01-15" strings, so time zones and clock changes can't shift them.
+  function dayNumber(iso) {
+    const [y, m, d] = iso.split("-").map(Number);
+    return Date.UTC(y, m - 1, d) / 86400000;
+  }
+  function addDays(iso, n) {
+    return new Date((dayNumber(iso) + n) * 86400000).toISOString().slice(0, 10);
+  }
+  // Whole days from today to the exam. Null when there is no date, negative when it is over.
+  function daysLeft(course, today) {
+    return course.exam ? dayNumber(course.exam) - dayNumber(today) : null;
+  }
+
+  // Plans every day from today to the last exam, in one-hour blocks.
+  // Each day a course earns credit: effort squared, divided by the days left.
+  // So a hard exam and a near exam both pull hours towards them, and every
+  // block goes to the course with the most unused credit.
+  // On the day before an exam, the first block goes to that exam.
+  function dailyPlan(courses, hoursPerDay, rules, today) {
+    const open = courses
+      .map((c) => ({ id: c.id, left: daysLeft(c, today), a: analyse(c, rules), credit: 0 }))
+      .filter((x) => x.left !== null && x.left >= 0 && (x.a.status === "ok" || x.a.status === "hard"));
+    if (!open.length) return [];
+    const perDay = Math.max(0, Math.round(hoursPerDay * 2)); // half hours
+    const last = Math.max(...open.map((x) => x.left));
+    const days = [];
+    for (let d = 0; d <= last; d++) {
+      const active = open.filter((x) => x.left > d);
+      const spent = new Map();
+      if (active.length) {
+        const weight = (x) => x.a.effort ** 2 / (x.left - d);
+        const sum = active.reduce((s, x) => s + weight(x), 0);
+        active.forEach((x) => { x.credit += sum ? (perDay * weight(x)) / sum : perDay / active.length; });
+        const tomorrow = active.filter((x) => x.left === d + 1);
+        for (let free = perDay; free > 0;) {
+          const block = Math.min(2, free);
+          const next = tomorrow.shift() || active.reduce((best, x) => (x.credit > best.credit ? x : best));
+          next.credit -= block;
+          spent.set(next.id, (spent.get(next.id) || 0) + block);
+          free -= block;
+        }
+      }
+      days.push({
+        date: addDays(today, d),
+        study: [...spent].map(([id, n]) => ({ id, hours: n / 2 })).sort((a, b) => b.hours - a.hours),
+        exams: open.filter((x) => x.left === d).map((x) => x.id)
+      });
+    }
+    return days;
+  }
+
+  const api = { DEFAULT_RULES, examNeeded, absences, analyse, result, gradeTargets, splitHours, addDays, daysLeft, dailyPlan };
   if (typeof module !== "undefined") module.exports = api;
   else root.Passline = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Passline: what do I need on the exam?</title>
-  <meta name="description" content="Enter your term points and absences. See the exam score you need in every course and which one to study first.">
+  <meta name="description" content="Enter your term points, absences and exam dates. See the exam score you need in every course and what to study each day.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
@@ -48,6 +48,8 @@
             <label><span data-t="missed"></span><input name="missed" type="number" min="0" step="1"></label>
           </div>
           <p class="hint" data-t="hoursHint"></p>
+          <label class="gap"><span data-t="exam"></span><input name="exam" type="date"></label>
+          <p class="hint" data-t="examHint"></p>
           <p id="formError" class="error" role="alert"></p>
           <button id="saveCourse" class="main" type="submit"></button>
           <button id="cancelEdit" class="plain" type="button" data-t="cancel" hidden></button>
@@ -55,10 +57,11 @@
       </section>
 
       <section>
-        <h2 data-t="planTitle"></h2>
-        <label class="inline"><span data-t="planHours"></span><input id="planHours" type="number" min="1" max="500" value="20"></label>
+        <h2 id="planTitle"></h2>
+        <label class="inline"><span id="planLabel"></span><input id="planHours" type="number"></label>
         <ol id="plan"></ol>
-        <p class="hint" data-t="planHint"></p>
+        <button id="allDays" class="plain" type="button" hidden></button>
+        <p id="planHint" class="hint"></p>
       </section>
     </div>
 

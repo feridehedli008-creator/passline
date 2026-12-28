@@ -17,9 +17,27 @@ const TEXT = {
     hoursHint: "Hours are optional. Fill them in to check your absences.",
     addTitle: "Add a course", editTitle: "Edit course",
     add: "Add course", save: "Save changes", cancel: "Cancel", edit: "Edit", del: "Delete",
+    exam: "Exam date",
+    examHint: "The date is optional too. With dates you get a plan for each day.",
+    examIn: (n, d) => n === 0 ? "The exam is today." : n === 1 ? `The exam is tomorrow, ${d}.` : `The exam is in ${n} days, ${d}.`,
+    examOver: (d) => `The exam date, ${d}, has passed.`,
+    dayTitle: "Your plan for each day",
+    dayHours: "Hours you can study a day",
+    dayHint: "Hard exams and near exams get more hours. The day before an exam always starts with that course. It's a starting point, so adjust it.",
+    undated: (names) => `Not in the plan, because there is no exam date: ${names}.`,
+    today: "Today",
+    examOn: (names) => `Exam: ${names}`,
+    free: "No study hours",
+    allDays: (n) => `Show all ${n} days`, fewDays: "Show one week",
+    aToday: (items) => `Study today: ${items}.`,
+    aHard: (c, n, m) => `The hardest exam is ${c}, where you need ${n} out of ${m}.`,
+    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    hOver: "All your exam dates have passed",
+    aOver: "Add your next courses, or change the dates.",
     planTitle: "Split your study time",
     planHours: "Hours you can study before exams",
-    planHint: "Courses where you need a bigger exam score get more hours. It's a starting point, so adjust it to how well you know the material.",
+    planHint: "Courses where you need a bigger exam score get more hours. Add exam dates to get a plan for each day.",
     planEmpty: "Add a course you can still pass to see a split.",
     h: "h",
     rulesTitle: "Change the grading rules",
@@ -45,9 +63,11 @@ const TEXT = {
     left: (n) => n === 0 ? "You can't miss any more class hours." : `You can miss ${n} more class hours.`,
     grades: "For a higher grade: ",
     whatif: "If I score", total: (t) => `Total ${t}`, pass: "pass", fail: "fail",
+    passBlocked: "a pass only if you're allowed to sit the exam",
     errTerm: (n) => `Term points must be between 0 and ${n}.`,
     errMissed: "Missed hours can't be more than the class hours.",
-    errHours: "Enter the class hours too, so absences can be checked."
+    errHours: "Enter the class hours too, so absences can be checked.",
+    errExam: "The exam date must be within the next year."
   },
   az: {
     other: "English",
@@ -65,9 +85,27 @@ const TEXT = {
     hoursHint: "Saatları yazmaq vacib deyil. Yazsan, qayıblarını da yoxlayarıq.",
     addTitle: "Fənn əlavə et", editTitle: "Fənni dəyiş",
     add: "Fənni əlavə et", save: "Dəyişikliyi saxla", cancel: "Ləğv et", edit: "Dəyiş", del: "Sil",
+    exam: "İmtahan tarixi",
+    examHint: "Tarixi də yazmaq vacib deyil. Yazsan, hər gün üçün plan alacaqsan.",
+    examIn: (n, d) => n === 0 ? "İmtahan bu gündür." : n === 1 ? `İmtahan sabahdır, ${d}.` : `İmtahana ${n} gün qalıb, ${d}.`,
+    examOver: (d) => `İmtahan tarixi keçib: ${d}.`,
+    dayTitle: "Hər gün üçün planın",
+    dayHours: "Gündə neçə saat oxuya bilərsən?",
+    dayHint: "Çətin və yaxın imtahanlara daha çox saat düşür. İmtahandan əvvəlki gün həmişə həmin fənlə başlayır. Bu, sadəcə başlanğıcdır, özünə görə dəyiş.",
+    undated: (names) => `İmtahan tarixi olmadığı üçün planda yoxdur: ${names}.`,
+    today: "Bu gün",
+    examOn: (names) => `İmtahan: ${names}`,
+    free: "Oxumaq saatı yoxdur",
+    allDays: (n) => `Bütün günləri göstər (${n})`, fewDays: "Bir həftəni göstər",
+    aToday: (items) => `Bu gün oxu: ${items}.`,
+    aHard: (c, n, m) => `Ən çətin imtahan: ${c}, ${m} baldan ${n} lazımdır.`,
+    months: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avqust", "sentyabr", "oktyabr", "noyabr", "dekabr"],
+    weekdays: ["B.", "B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş."],
+    hOver: "Bütün imtahan tarixlərin keçib",
+    aOver: "Növbəti fənlərini əlavə et və ya tarixləri dəyiş.",
     planTitle: "Oxumaq vaxtını böl",
     planHours: "İmtahanlara qədər neçə saat oxuya bilərsən?",
-    planHint: "İmtahandan daha çox bal lazım olan fənnə daha çox saat düşür. Bu, sadəcə başlanğıcdır, mövzunu nə qədər bildiyinə görə özün dəyiş.",
+    planHint: "İmtahandan daha çox bal lazım olan fənnə daha çox saat düşür. Hər gün üçün plan almaq istəsən, imtahan tarixlərini yaz.",
     planEmpty: "Bölgünü görmək üçün hələ keçə biləcəyin bir fənn əlavə et.",
     h: "saat",
     rulesTitle: "Qiymətləndirmə qaydalarını dəyiş",
@@ -93,30 +131,56 @@ const TEXT = {
     left: (n) => n === 0 ? "Daha dərs buraxa bilməzsən." : `Hələ ${n} saat dərs buraxa bilərsən.`,
     grades: "Daha yüksək qiymət üçün: ",
     whatif: "İmtahandan alsam", total: (t) => `Cəmi ${t}`, pass: "keçirsən", fail: "kəsilirsən",
+    passBlocked: "yalnız imtahana buraxılsan, keçirsən",
     errTerm: (n) => `Semestr balı 0 ilə ${n} arasında olmalıdır.`,
     errMissed: "Buraxılan saat dərs saatından çox ola bilməz.",
-    errHours: "Qayıbları yoxlamaq üçün dərs saatını da yaz."
+    errHours: "Qayıbları yoxlamaq üçün dərs saatını da yaz.",
+    errExam: "İmtahan tarixi bir ildən uzaq ola bilməz."
   }
 };
 
 const SAMPLE = [
-  { id: "s1", name: "Linear Algebra", term: 18, hours: 60, missed: 12 },
-  { id: "s2", name: "Object-Oriented Programming", term: 41, hours: 75, missed: 4 },
-  { id: "s3", name: "Statistics", term: 29, hours: 60, missed: 15 },
-  { id: "s4", name: "Physics", term: 33, hours: 45, missed: 14 }
+  { id: "s1", name: "Linear Algebra", term: 18, hours: 60, missed: 12, inDays: 11 },
+  { id: "s2", name: "Object-Oriented Programming", term: 41, hours: 75, missed: 4, inDays: 5 },
+  { id: "s3", name: "Statistics", term: 29, hours: 60, missed: 15, inDays: 15 },
+  { id: "s4", name: "Physics", term: 33, hours: 45, missed: 14, inDays: 8 }
 ];
 
 const KEY = "passline-v1";
 const $ = (id) => document.getElementById(id);
 let state = load();
 let editing = null;
+let showAllDays = false;
 const guesses = {}; // what-if exam scores, kept only while the page is open
 
+// Today in the student's own time zone.
+function todayISO() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+// Written out here because many browsers have no Azerbaijani date names.
+function showDate(iso, weekday) {
+  const t = TEXT[state.lang];
+  const d = new Date(`${iso}T00:00:00Z`);
+  const day = `${d.getUTCDate()} ${t.months[d.getUTCMonth()]}`;
+  return weekday ? `${t.weekdays[d.getUTCDay()]}, ${day}` : day;
+}
+// Sample exam dates move with today, so the example never goes stale.
+function dateSamples(courses) {
+  return courses.map((c) => {
+    const s = SAMPLE.find((x) => x.id === c.id);
+    return s ? { ...c, exam: P.addDays(todayISO(), s.inDays) } : c;
+  });
+}
+const isOver = (c) => P.daysLeft(c, todayISO()) < 0; // no date gives null, which is not below 0
+
 function load() {
-  const fresh = { lang: "en", sample: true, courses: SAMPLE, rules: { ...P.DEFAULT_RULES }, planHours: 20 };
+  const fresh = { lang: "en", sample: true, courses: dateSamples(SAMPLE), rules: { ...P.DEFAULT_RULES }, planHours: 20, dayHours: 3 };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    return saved && Array.isArray(saved.courses) ? { ...fresh, ...saved } : fresh;
+    if (!saved || !Array.isArray(saved.courses)) return fresh;
+    const all = { ...fresh, ...saved };
+    return all.sample ? { ...all, courses: dateSamples(all.courses) } : all;
   } catch { return fresh; }
 }
 function save() {
@@ -168,6 +232,8 @@ function courseRow(c, t) {
   if (a.status === "impossible") detail.append(el("p", "big bad", t.impossible(a.need, r.examMax)));
   else detail.append(el("p", a.status === "blocked" ? "" : "big", t.need(a.need, r.examMax)));
   if (a.status === "ok" && a.need === r.examMin) detail.append(el("p", "", t.needMin));
+  const left = P.daysLeft(c, todayISO());
+  if (left !== null) detail.append(el("p", "", left < 0 ? t.examOver(showDate(c.exam)) : t.examIn(left, showDate(c.exam))));
   if (a.absences.known && !a.absences.blocked) detail.append(el("p", "", t.left(a.absences.left)));
   const grades = P.gradeTargets(c, r).filter((g) => g.grade !== "E" && g.need > a.need);
   if (grades.length) detail.append(el("p", "", t.grades + grades.reverse().map((g) => `${g.grade} ${g.need}`).join(", ")));
@@ -182,8 +248,9 @@ function courseRow(c, t) {
     const score = Number(range.value);
     const res = P.result(c, score, r);
     cap.textContent = `${t.whatif} ${score}`;
-    out.textContent = `${t.total(res.total)}, ${res.passed ? t.pass : t.fail}`;
-    out.className = res.passed ? "" : "bad";
+    const blocked = a.status === "blocked";
+    out.textContent = `${t.total(res.total)}, ${!res.passed ? t.fail : blocked ? t.passBlocked : t.pass}`;
+    out.className = res.passed && !blocked ? "" : "bad";
     you.style.left = pct(res.total);
   };
   range.oninput = () => { guesses[c.id] = Number(range.value); update(); };
@@ -195,29 +262,66 @@ function courseRow(c, t) {
   return row;
 }
 
+const WEEK = 7;
+const nameOf = (id) => state.courses.find((c) => c.id === id).name;
+const studyText = (study, t) => study.map((x) => `${nameOf(x.id)} ${x.hours}\u00a0${t.h}`).join(", ");
+
 function renderPlan(t) {
   const list = $("plan");
+  const days = P.dailyPlan(state.courses, state.dayHours, state.rules, todayISO());
+  const daily = days.length > 0;
+  const input = $("planHours");
   list.replaceChildren();
-  const parts = P.splitHours(state.courses, state.planHours, state.rules);
+  $("planTitle").textContent = daily ? t.dayTitle : t.planTitle;
+  $("planLabel").textContent = daily ? t.dayHours : t.planHours;
+  input.min = daily ? 0.5 : 1; input.max = daily ? 16 : 500; input.step = daily ? 0.5 : 1;
+  if (document.activeElement !== input) input.value = daily ? state.dayHours : state.planHours;
+  $("allDays").hidden = days.length <= WEEK;
+  $("allDays").textContent = showAllDays ? t.fewDays : t.allDays(days.length);
+  if (daily) {
+    days.slice(0, showAllDays ? days.length : WEEK).forEach((d, i) => {
+      const li = el("li", i === 0 ? "day today" : "day");
+      const time = el("time", "", i === 0 ? t.today : showDate(d.date, true));
+      time.dateTime = d.date;
+      const box = el("div");
+      if (d.exams.length) box.append(el("p", "exam", t.examOn(d.exams.map(nameOf).join(", "))));
+      d.study.forEach((x) => {
+        const p = el("p", "part");
+        p.append(el("span", "", nameOf(x.id)), el("b", "", `${x.hours} ${t.h}`));
+        box.append(p);
+      });
+      if (!d.exams.length && !d.study.length) box.append(el("p", "", t.free));
+      li.append(time, box);
+      list.append(li);
+    });
+    const undated = state.courses.filter((c) => !c.exam && ["ok", "hard"].includes(P.analyse(c, state.rules).status));
+    $("planHint").textContent = (undated.length ? t.undated(undated.map((c) => c.name).join(", ")) + " " : "") + t.dayHint;
+    return;
+  }
+  $("planHint").textContent = t.planHint;
+  const parts = P.splitHours(state.courses.filter((c) => !isOver(c)), state.planHours, state.rules);
   if (!parts.length) { list.append(el("li", "", t.planEmpty)); return; }
   parts.forEach((p) => {
     const li = el("li");
-    li.append(el("span", "", state.courses.find((c) => c.id === p.id).name), el("b", "", `${p.hours} ${t.h}`));
+    li.append(el("span", "", nameOf(p.id)), el("b", "", `${p.hours} ${t.h}`));
     list.append(li);
   });
 }
 
 function renderVerdict(t) {
   const r = state.rules;
-  const all = state.courses.map((c) => ({ c, a: P.analyse(c, r) }));
+  const all = state.courses.filter((c) => !isOver(c)).map((c) => ({ c, a: P.analyse(c, r) }));
   const open = all.filter((x) => x.a.status === "ok" || x.a.status === "hard").sort((x, y) => y.a.need - x.a.need);
   let h, p;
-  if (!all.length) { h = t.hEmpty; p = t.aEmpty; }
+  if (!state.courses.length) { h = t.hEmpty; p = t.aEmpty; }
+  else if (!all.length) { h = t.hOver; p = t.aOver; }
   else if (!open.length) { h = t.hNone; p = t.aNone; }
   else {
     h = open.length === all.length ? t.hAll(all.length) : t.hSome(open.length, all.length);
     const tie = open.length > 1 && open[0].a.need === open[1].a.need;
     p = open.length === 1 || tie ? `${open[0].c.name}: ${t.aOne(open[0].a.need, r.examMax)}` : t.aFirst(open[0].c.name, open[0].a.need, r.examMax);
+    const [today] = P.dailyPlan(state.courses, state.dayHours, r, todayISO());
+    if (today && today.study.length) p = `${t.aToday(studyText(today.study, t))} ${tie || open.length === 1 ? p : t.aHard(open[0].c.name, open[0].a.need, r.examMax)}`;
   }
   $("headline").textContent = h;
   $("advice").textContent = p;
@@ -235,17 +339,16 @@ function render() {
   $("saveCourse").textContent = editing ? t.save : t.add;
   $("cancelEdit").hidden = !editing;
   $("sampleNote").hidden = !state.sample;
-  $("planHours").value = state.planHours;
   Object.keys(P.DEFAULT_RULES).forEach((k) => { $("rulesForm").elements[k].value = state.rules[k]; });
 
   const board = $("board");
   board.replaceChildren();
   if (!state.courses.length) board.append(el("p", "empty", t.empty));
-  // Most urgent first: blocked and out of reach, then the biggest exam score needed.
+  // Most urgent first: blocked and out of reach, then the biggest exam score needed. Finished exams go last.
   const rank = { blocked: 0, impossible: 0, hard: 1, ok: 1 };
   [...state.courses]
     .map((c) => ({ c, a: P.analyse(c, state.rules) }))
-    .sort((x, y) => rank[x.a.status] - rank[y.a.status] || y.a.need - x.a.need)
+    .sort((x, y) => isOver(x.c) - isOver(y.c) || rank[x.a.status] - rank[y.a.status] || y.a.need - x.a.need)
     .forEach((x) => board.append(courseRow(x.c, t)));
   renderVerdict(t);
   renderPlan(t);
@@ -258,6 +361,7 @@ function startEdit(c) {
   form.elements.term.value = c.term;
   form.elements.hours.value = c.hours || "";
   form.elements.missed.value = c.hours ? c.missed : "";
+  form.elements.exam.value = c.exam || "";
   $("formError").textContent = "";
   render();
   form.elements.name.focus();
@@ -277,12 +381,14 @@ form.onsubmit = (e) => {
     name: f.name.value.trim(),
     term: Number(f.term.value),
     hours: Number(f.hours.value) || 0,
-    missed: Number(f.missed.value) || 0
+    missed: Number(f.missed.value) || 0,
+    exam: f.exam.value // "" when there is no date
   };
   let error = "";
   if (c.term < 0 || c.term > state.rules.termMax) error = t.errTerm(state.rules.termMax);
   else if (c.missed && !c.hours) error = t.errHours;
   else if (c.missed > c.hours) error = t.errMissed;
+  else if (P.daysLeft(c, todayISO()) > 366) error = t.errExam;
   $("formError").textContent = error;
   if (error || !c.name) return;
 
@@ -297,9 +403,15 @@ $("cancelEdit").onclick = () => { stopEdit(); render(); };
 $("clearSample").onclick = () => { state.courses = []; state.sample = false; stopEdit(); save(); render(); form.elements.name.focus(); };
 $("lang").onclick = () => { state.lang = state.lang === "en" ? "az" : "en"; $("formError").textContent = ""; $("rulesError").textContent = ""; save(); render(); };
 $("planHours").oninput = (e) => {
-  state.planHours = Math.min(500, Math.max(0, Number(e.target.value) || 0));
-  save(); renderPlan(TEXT[state.lang]);
+  const n = Math.max(0, Number(e.target.value) || 0);
+  if (P.dailyPlan(state.courses, 1, state.rules, todayISO()).length) state.dayHours = Math.min(16, n);
+  else state.planHours = Math.min(500, n);
+  save(); renderPlan(TEXT[state.lang]); renderVerdict(TEXT[state.lang]);
 };
+$("allDays").onclick = () => { showAllDays = !showAllDays; renderPlan(TEXT[state.lang]); };
+// If the page stays open past midnight, "today" must move on.
+let shownDay = todayISO();
+document.addEventListener("visibilitychange", () => { if (!document.hidden && shownDay !== todayISO()) { shownDay = todayISO(); render(); } });
 
 $("rulesForm").onsubmit = (e) => {
   e.preventDefault();

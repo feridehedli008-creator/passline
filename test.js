@@ -28,4 +28,36 @@ const split = P.splitHours([course(15, 60, 0, "hard"), course(40, 60, 0, "easy")
 assert.strictEqual(split.reduce((s, x) => s + x.hours, 0), 20);
 assert.strictEqual(split[0].id, "hard");
 assert.strictEqual(split.length, 2);
+
+// Dates: month and year ends, and no date at all.
+const T = "2026-12-30";
+const dated = (id, term, exam) => ({ ...course(term, 60, 0, id), exam });
+assert.strictEqual(P.addDays(T, 3), "2027-01-02");
+assert.strictEqual(P.daysLeft({ exam: "2027-01-02" }, T), 3);
+assert.strictEqual(P.daysLeft({ exam: T }, T), 0);
+assert.strictEqual(P.daysLeft({ exam: "2026-12-29" }, T), -1);
+assert.strictEqual(P.daysLeft({}, T), null);
+
+// The daily plan runs from today to the last exam and never studies for a finished one.
+const list = [dated("near", 30, "2027-01-02"), dated("far", 18, "2027-01-10"), dated("over", 20, "2026-12-01"), dated("out", 0, "2027-01-20"), course(20, 60, 0, "nodate")];
+const plan = P.dailyPlan(list, 2.5, R, T);
+assert.strictEqual(plan.length, 12);
+assert.strictEqual(plan[0].date, T);
+assert.deepStrictEqual(plan[3].exams, ["near"]);
+assert.deepStrictEqual(plan[11], { date: "2027-01-10", study: [], exams: ["far"] });
+plan.slice(0, -1).forEach((d) => assert.strictEqual(d.study.reduce((s, x) => s + x.hours, 0), 2.5));
+plan.slice(3).forEach((d) => assert.ok(!d.study.some((x) => x.id === "near")));
+plan.forEach((d) => d.study.forEach((x) => assert.ok(["near", "far"].includes(x.id))));
+// The day before an exam always includes that exam.
+assert.ok(plan[2].study.some((x) => x.id === "near"));
+// With the same date, the harder course gets more. With the same score, the nearer exam gets more today.
+const total = (p, id) => p.flatMap((d) => d.study).filter((x) => x.id === id).reduce((s, x) => s + x.hours, 0);
+const same = P.dailyPlan([dated("hard", 15, "2027-01-09"), dated("easy", 34, "2027-01-09")], 3, R, T);
+assert.ok(total(same, "hard") > total(same, "easy") && total(same, "easy") > 0);
+const today = P.dailyPlan([dated("b", 25, "2027-01-20"), dated("a", 25, "2027-01-02")], 4, R, T)[0];
+assert.strictEqual(today.study[0].id, "a");
+// Nothing to plan, an exam today, and no free hours.
+assert.deepStrictEqual(P.dailyPlan([course(20)], 3, R, T), []);
+assert.deepStrictEqual(P.dailyPlan([dated("x", 30, T)], 3, R, T), [{ date: T, study: [], exams: ["x"] }]);
+assert.deepStrictEqual(P.dailyPlan([dated("x", 30, "2026-12-31")], 0, R, T)[0].study, []);
 console.log("All tests passed");

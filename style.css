@@ -67,6 +67,14 @@ button { font: inherit; cursor: pointer; }
 #plan { list-style: none; padding: 0; margin: 0 0 1rem; }
 #plan li { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--print); }
 #plan b { white-space: nowrap; }
+#plan .day { justify-content: flex-start; }
+.day time { flex: 0 0 8.5rem; font-weight: 600; }
+.day.today { background: var(--sheet); box-shadow: 0 0 0 .6rem var(--sheet); border-color: transparent !important; margin-block: 1.4rem .6rem; }
+.day > div { flex: 1; min-width: 0; }
+.day p { margin: 0; }
+.day .part { display: flex; justify-content: space-between; gap: 1rem; }
+.day .exam { color: var(--mark); font-weight: 600; }
+#allDays { margin-bottom: .5rem; }
 .rules { border-top: 1px solid var(--print); padding-block: 1.25rem; }
 .rules summary { font-weight: 800; font-size: 1.1rem; cursor: pointer; }
 #rulesForm { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .2rem 1.25rem; align-items: end; margin-top: 1rem; }
@@ -82,3 +90,4 @@ footer { color: var(--soft); font-size: .92rem; padding-block: 1rem 2.5rem; }
   .pair { grid-template-columns: 1fr; gap: 2.5rem; }
   .whatif { grid-template-columns: 1fr; }
 }
+.gap { margin-top: 1.2rem; }
